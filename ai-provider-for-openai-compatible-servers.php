@@ -6,7 +6,7 @@
  * Description: Run local OpenAI-compatible servers (LM Studio, Ollama, vLLM, etc.) with the WordPress AI Client.
  * Requires at least: 7.0
  * Requires PHP: 7.4
- * Version: 1.0.3
+ * Version: 1.1.0
  * Author: George Stephanis
  * Author URI: https://georgestephanis.wordpress.com
  * License: GPL-2.0-or-later
@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) {
     return;
 }
 
-const VERSION = '1.0.3';
+const VERSION = '1.1.0';
 
 require_once __DIR__ . '/includes/autoload.php';
 
@@ -135,6 +135,26 @@ function register_settings(): void
             ),
             'description'       => __(
                 'List of manually specified models.',
+                'ai-provider-for-openai-compatible-servers'
+            ),
+            'default'           => '',
+            'show_in_rest'      => true,
+            'sanitize_callback' => 'sanitize_text_field',
+        )
+    );
+
+    // Embedding models setting (comma-separated list of models).
+    register_setting(
+        'connectors',
+        'connectors_ai_openai_compatible_servers_embedding_models',
+        array(
+            'type'              => 'string',
+            'label'             => __(
+                'Embedding Models',
+                'ai-provider-for-openai-compatible-servers'
+            ),
+            'description'       => __(
+                'List of models that generate embeddings.',
                 'ai-provider-for-openai-compatible-servers'
             ),
             'default'           => '',
@@ -280,12 +300,10 @@ function flush_models_cache(): void
         if (!class_exists(AiClient::class)) {
             return;
         }
-        $provider = AiClient::defaultRegistry()->getProvider('openai-compatible-servers');
-        if ($provider) {
-            $directory = $provider::modelMetadataDirectory();
-            if (method_exists($directory, 'invalidateCaches')) {
-                $directory->invalidateCaches();
-            }
+        $provider = AiClient::defaultRegistry()->getProviderClassName('openai-compatible-servers');
+        $directory = $provider::modelMetadataDirectory();
+        if (method_exists($directory, 'invalidateCaches')) {
+            $directory->invalidateCaches();
         }
     } catch (\Throwable $e) {
         // Fail silently.
@@ -305,6 +323,7 @@ function register_cache_flush_hooks(): void
         'connectors_ai_openai_compatible_servers_api_key',
         'connectors_ai_openai_compatible_servers_model_mode',
         'connectors_ai_openai_compatible_servers_models',
+        'connectors_ai_openai_compatible_servers_embedding_models',
         'connectors_ai_openai_compatible_servers_context_length',
         'connectors_ai_openai_compatible_servers_disable_thinking',
         'connectors_ai_openai_compatible_servers_headers',

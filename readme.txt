@@ -2,9 +2,9 @@
 Contributors: georgestephanis
 Tags: ai, ollama, openai, llm, local ai
 Requires at least: 7.0
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://spdx.org/licenses/GPL-2.0-or-later.html
 
@@ -20,6 +20,7 @@ Run AI features in WordPress against models on your own hardware. No third-party
 
 * Connect to any OpenAI-compatible base URL, local or remote (defaults to Ollama's `http://localhost:11434/v1`).
 * Autodetect available models from the server's `/models` endpoint, or specify models manually.
+* Embeddings: name your embedding models under Advanced Settings to use the server's `/embeddings` endpoint. Needs an AI Client with embedding support (WordPress 7.2, for example).
 * Setup card on the Connectors settings screen with a one-click connection test.
 * Best-effort detection of the running backend (Ollama, vLLM, or LM Studio), swapping in the brand's name and icon on the connector card once detected.
 * Optional API key (bearer token) for servers that require authentication.
@@ -79,6 +80,10 @@ The Ollama, vLLM, and LM Studio brand icons shown when a server is detected are 
 
 == Changelog ==
 
+= 1.1.0 =
+* New: embedding generation. List your server's embedding models under Advanced Settings.
+* Fix: saving the connector settings now refreshes the model list. On sites with a persistent object cache, the old list used to stay until the cache expired.
+
 = 1.0.3 =
 * Fix: filter callbacks that forget to return a value no longer break requests. The request data, request headers, model options and model capabilities filters now fall back to the unfiltered value.
 
@@ -92,6 +97,9 @@ The Ollama, vLLM, and LM Studio brand icons shown when a server is detected are 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds embedding generation, and fixes a model list that could stay out of date after saving settings.
 
 = 1.0.3 =
 Guards against filter callbacks that break requests. Replaces 1.0.2, which shipped without this fix.
